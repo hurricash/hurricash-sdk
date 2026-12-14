@@ -1,0 +1,31 @@
+{
+  "name": "@hurricash/sdk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./probe": "./src/generated/index.ts",
+    "./pool": "./src/generated-pool/index.ts",
+    "./chain": "./src/chain.ts",
+    "./bearer-note": "./src/bearer-note.ts",
+    "./network": "./src/network.ts",
+    "./rpc": "./src/rpc.ts",
+    "./rpc-transport": "./src/rpc-transport.ts",
+    "./rpc-endpoints": "./src/rpc-endpoints.ts",
+    "./prepared-relay": "./src/prepared-relay.ts",
+    "./staged": "./src/staged.ts",
+    "./independent-admission": "./src/independent-admission.ts",
+    "./devnet-admission": "./src/devnet-admission.ts",
+    "./settlement": "./src/settlement.ts",
+    "./relayers": "./src/relayers.ts",
+    "./witness": "./src/witness.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2",
+    "@solana-program/system": "0.14.1",
+    "@solana/kit": "^8.6.0",
+    "@solana/program-client-core": "^8.6.0",
+    "@solana/rpc-spec-types": "8.6.0"
+  }
+}

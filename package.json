@@ -1,0 +1,26 @@
+{
+  "name": "hurricash-sdk-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/sdk",
+    "packages/classic"
+  ],
+  "scripts": {
+    "test": "npm run test:sdk && npm run test:classic",
+    "test:sdk": "node --import tsx --test packages/sdk/tests/*.test.ts",
+    "test:classic": "npm run test -w @hurricash/classic",
+    "check:artifacts": "npm run check:artifacts -w @hurricash/classic",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "jsonpath@1.3.0": {
+      "underscore": "1.13.8"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "circuit": "Semaphore v4, depth 16",
+  "artifactRelease": "4.13.0",
+  "release": "https://github.com/semaphore-protocol/semaphore/releases/tag/v4.13.0",
+  "artifactTree": "https://github.com/privacy-ethereum/snark-artifacts/tree/44690d955c8a0d0120f1ea520f6d2ffc28262077/packages/semaphore",
+  "circuitSource": "https://github.com/semaphore-protocol/semaphore/blob/dbab5553c486a09d5e1042e5271e3316224cc176/packages/circuits/src/semaphore.circom",
+  "verificationKeys": "https://github.com/semaphore-protocol/semaphore/blob/dbab5553c486a09d5e1042e5271e3316224cc176/packages/proof/src/verification-keys.json",
+  "wasm": {
+    "file": "semaphore-16.wasm",
+    "url": "https://snark-artifacts.pse.dev/semaphore/4.13.0/semaphore-16.wasm",
+    "bytes": 1843806,
+    "sha256": "06df31461d17db86897fc234f0e6e5f5e2f6add1b8c821b5c6ae75030b3e0d7c"
+  },
+  "zkey": {
+    "file": "semaphore-16.zkey",
+    "url": "https://snark-artifacts.pse.dev/semaphore/4.13.0/semaphore-16.zkey",
+    "bytes": 3408199,
+    "sha256": "948763c7315a337b7722c0344a28af4be66fbbc618474d6dbe9036e799d1a3b5"
+  },
+  "vk": {
+    "file": "verification-key.json",
+    "bytes": 3744,
+    "sha256": "c0fc89249ca42a2763ec4e521bf43bc8b3f35307258f6ddcaaed6047c189680e"
+  }
+}

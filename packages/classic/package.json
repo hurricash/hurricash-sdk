@@ -1,0 +1,31 @@
+{
+  "name": "@hurricash/classic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./registration": "./src/registration.ts",
+    "./availability": "./src/availability.ts",
+    "./chain": "./src/chain.ts",
+    "./wallet-guards": "./src/wallet-guards.ts",
+    "./prover": "./src/prover.ts",
+    "./artifacts/*": "./artifacts/*"
+  },
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check:artifacts": "node scripts/check-artifacts.mjs"
+  },
+  "dependencies": {
+    "@hurricash/sdk": "*",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@semaphore-protocol/identity": "4.14.5",
+    "@solana/kit": "8.6.0",
+    "poseidon-lite": "0.3.0",
+    "snarkjs": "0.7.6"
+  },
+  "devDependencies": {
+    "@types/snarkjs": "0.7.9"
+  }
+}

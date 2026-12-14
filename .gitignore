@@ -1,0 +1,16 @@
+/.local/
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.sqlite*
+*.db
+*.tsbuildinfo
+.DS_Store
+node_modules/
+dist/
+target/
+coverage/
+playwright-report/
+test-results/

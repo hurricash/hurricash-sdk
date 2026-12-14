@@ -1,0 +1,2294 @@
+{
+  "address": "2UgS88rn7VfvVbnLz3HcF5Bkg8VVr7fJcMhENUZrRSws",
+  "metadata": {
+    "name": "hurricash_verifier_probe",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "begin_verification",
+      "discriminator": [
+        6,
+        173,
+        175,
+        164,
+        204,
+        186,
+        106,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "sequence",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  121,
+                  45,
+                  115,
+                  101,
+                  113,
+                  117,
+                  101,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "serial"
+              }
+            ]
+          }
+        },
+        {
+          "name": "upload",
+          "writable": true
+        },
+        {
+          "name": "buffer"
+        },
+        {
+          "name": "pool_program",
+          "address": "3U99wa39kqXSvK2ni5MtAUUqjuWdU9brKZoRwmP7CcNL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "serial",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "close_verification",
+      "discriminator": [
+        61,
+        217,
+        221,
+        113,
+        140,
+        80,
+        8,
+        93
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "session",
+          "writable": true
+        },
+        {
+          "name": "upload",
+          "writable": true,
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "pool_program",
+          "address": "3U99wa39kqXSvK2ni5MtAUUqjuWdU9brKZoRwmP7CcNL"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_bound_ood",
+      "discriminator": [
+        227,
+        135,
+        21,
+        86,
+        40,
+        186,
+        195,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "writable": true
+        },
+        {
+          "name": "ood",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  111,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sponsor_bound_ood",
+      "discriminator": [
+        207,
+        85,
+        104,
+        213,
+        58,
+        122,
+        192,
+        229
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "writable": true
+        },
+        {
+          "name": "ood",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  111,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_bound_pcs",
+      "discriminator": [
+        150,
+        171,
+        104,
+        192,
+        77,
+        155,
+        179,
+        162
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "writable": true
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "pcs",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  99,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sponsor_bound_pcs",
+      "discriminator": [
+        95,
+        99,
+        101,
+        52,
+        171,
+        77,
+        213,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "writable": true
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "pcs",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  99,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "absorb_bound_claims",
+      "discriminator": [
+        177,
+        88,
+        170,
+        251,
+        120,
+        179,
+        65,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "session"
+        },
+        {
+          "name": "pcs",
+          "writable": true,
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "offset",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "close_bound_claims",
+      "discriminator": [
+        141,
+        79,
+        175,
+        236,
+        59,
+        88,
+        64,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "serial"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ood",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  111,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pcs",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  99,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "_serial",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "begin_reduction",
+      "discriminator": [
+        95,
+        150,
+        226,
+        96,
+        250,
+        202,
+        118,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "reduction",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  100,
+                  117,
+                  99,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "relations": [
+            "mmcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "session",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "mmcs"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sponsor_reduction",
+      "discriminator": [
+        80,
+        35,
+        111,
+        85,
+        40,
+        251,
+        51,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "reduction",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  100,
+                  117,
+                  99,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "relations": [
+            "mmcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "session",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "mmcs"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "advance_reduction",
+      "discriminator": [
+        48,
+        193,
+        167,
+        210,
+        251,
+        223,
+        44,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "reduction",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "reduction",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "session",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "mmcs",
+          "relations": [
+            "reduction"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "cursor",
+          "type": "u32"
+        },
+        {
+          "name": "columns",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "close_reduction",
+      "discriminator": [
+        224,
+        5,
+        243,
+        92,
+        98,
+        65,
+        229,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "reduction"
+          ]
+        },
+        {
+          "name": "reduction",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "accept_verification",
+      "discriminator": [
+        135,
+        113,
+        33,
+        122,
+        246,
+        4,
+        204,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "session",
+          "writable": true,
+          "relations": [
+            "air",
+            "mmcs",
+            "reduction"
+          ]
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session",
+            "pcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "session",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "air"
+        },
+        {
+          "name": "mmcs",
+          "relations": [
+            "reduction"
+          ]
+        },
+        {
+          "name": "reduction"
+        },
+        {
+          "name": "fri",
+          "relations": [
+            "mmcs"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "verify_completed",
+      "discriminator": [
+        233,
+        191,
+        168,
+        228,
+        244,
+        9,
+        74,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "session"
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_air",
+      "discriminator": [
+        221,
+        96,
+        191,
+        65,
+        221,
+        74,
+        44,
+        118
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "air",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session"
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sponsor_air",
+      "discriminator": [
+        208,
+        78,
+        176,
+        81,
+        178,
+        46,
+        147,
+        44
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "air",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session"
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "advance_air",
+      "discriminator": [
+        176,
+        64,
+        225,
+        176,
+        196,
+        77,
+        116,
+        86
+      ],
+      "accounts": [
+        {
+          "name": "air",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "air"
+          ]
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "expected_pc",
+          "type": "u32"
+        },
+        {
+          "name": "count",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "close_air",
+      "discriminator": [
+        198,
+        149,
+        244,
+        226,
+        75,
+        173,
+        76,
+        132
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "air"
+          ]
+        },
+        {
+          "name": "air",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_ood",
+      "docs": [
+        "Stores the v1 statement, commitments, transcript challenges and the exact",
+        "quotient claims. This account cannot authorize a pool withdrawal."
+      ],
+      "discriminator": [
+        209,
+        84,
+        219,
+        80,
+        172,
+        246,
+        72,
+        65
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "checkpoint",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "public_inputs"
+        },
+        {
+          "name": "proof"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_mmcs",
+      "discriminator": [
+        63,
+        66,
+        20,
+        93,
+        145,
+        71,
+        243,
+        243
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mmcs",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  109,
+                  99,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "session"
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "ood",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "scan_mmcs",
+      "discriminator": [
+        147,
+        237,
+        46,
+        54,
+        2,
+        66,
+        149,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "mmcs",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "mmcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "mmcs",
+            "session"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "advance_input_mmcs",
+      "discriminator": [
+        176,
+        222,
+        248,
+        101,
+        229,
+        203,
+        204,
+        200
+      ],
+      "accounts": [
+        {
+          "name": "mmcs",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "mmcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "mmcs",
+            "session"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "advance_fri_mmcs",
+      "discriminator": [
+        161,
+        164,
+        124,
+        208,
+        86,
+        101,
+        249,
+        235
+      ],
+      "accounts": [
+        {
+          "name": "mmcs",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "mmcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "mmcs",
+            "session"
+          ]
+        },
+        {
+          "name": "fri"
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_mmcs",
+      "discriminator": [
+        3,
+        60,
+        40,
+        13,
+        230,
+        60,
+        124,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "mmcs"
+          ]
+        },
+        {
+          "name": "mmcs",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "advance_quotient",
+      "discriminator": [
+        235,
+        222,
+        179,
+        63,
+        49,
+        82,
+        90,
+        57
+      ],
+      "accounts": [
+        {
+          "name": "checkpoint",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_ood",
+      "discriminator": [
+        233,
+        32,
+        195,
+        93,
+        147,
+        82,
+        5,
+        202
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "checkpoint"
+          ]
+        },
+        {
+          "name": "checkpoint",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_pcs",
+      "discriminator": [
+        64,
+        152,
+        29,
+        165,
+        178,
+        63,
+        96,
+        114
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pcs",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "ood"
+        },
+        {
+          "name": "proof"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "absorb_claims",
+      "discriminator": [
+        242,
+        103,
+        126,
+        112,
+        227,
+        184,
+        92,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "pcs",
+          "writable": true
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "args": [
+        {
+          "name": "offset",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "sample_queries",
+      "discriminator": [
+        236,
+        9,
+        181,
+        30,
+        76,
+        31,
+        45,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "pcs",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_pcs",
+      "discriminator": [
+        214,
+        202,
+        53,
+        24,
+        36,
+        108,
+        24,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "pcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "begin_fri",
+      "discriminator": [
+        138,
+        128,
+        198,
+        88,
+        57,
+        182,
+        141,
+        204
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "fri",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "reduction",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "reduction"
+        },
+        {
+          "name": "mmcs",
+          "relations": [
+            "reduction"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sponsor_fri",
+      "discriminator": [
+        27,
+        111,
+        97,
+        186,
+        31,
+        52,
+        234,
+        145
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "fri",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "reduction",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "reduction"
+        },
+        {
+          "name": "mmcs",
+          "relations": [
+            "reduction"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "advance_fri",
+      "discriminator": [
+        139,
+        123,
+        49,
+        177,
+        112,
+        237,
+        212,
+        165
+      ],
+      "accounts": [
+        {
+          "name": "fri",
+          "writable": true
+        },
+        {
+          "name": "session",
+          "relations": [
+            "reduction",
+            "mmcs"
+          ]
+        },
+        {
+          "name": "pcs",
+          "relations": [
+            "session"
+          ]
+        },
+        {
+          "name": "reduction"
+        },
+        {
+          "name": "mmcs",
+          "relations": [
+            "reduction"
+          ]
+        },
+        {
+          "name": "buffer",
+          "relations": [
+            "session"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "expected_query",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "close_fri",
+      "discriminator": [
+        37,
+        94,
+        137,
+        182,
+        132,
+        54,
+        92,
+        188
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "fri",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "profile_status",
+      "docs": [
+        "Read-only instruction used to check client and indexer deployment wiring."
+      ],
+      "discriminator": [
+        98,
+        202,
+        46,
+        133,
+        95,
+        232,
+        167,
+        241
+      ],
+      "accounts": [],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "hurricash_verifier_probe::AirCheckpoint",
+      "discriminator": [
+        218,
+        40,
+        120,
+        190,
+        155,
+        247,
+        176,
+        93
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::FriCheckpoint",
+      "discriminator": [
+        65,
+        245,
+        123,
+        178,
+        19,
+        206,
+        20,
+        219
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::MmcsCheckpoint",
+      "discriminator": [
+        222,
+        73,
+        50,
+        141,
+        53,
+        199,
+        215,
+        99
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::OodCheckpoint",
+      "discriminator": [
+        123,
+        102,
+        175,
+        134,
+        229,
+        149,
+        10,
+        60
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::PcsCheckpoint",
+      "discriminator": [
+        119,
+        129,
+        222,
+        237,
+        140,
+        153,
+        55,
+        100
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::ReductionCheckpoint",
+      "discriminator": [
+        185,
+        37,
+        153,
+        207,
+        187,
+        42,
+        145,
+        16
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::VerificationSequence",
+      "discriminator": [
+        229,
+        150,
+        102,
+        158,
+        177,
+        107,
+        68,
+        47
+      ]
+    },
+    {
+      "name": "hurricash_verifier_probe::VerificationSession",
+      "discriminator": [
+        247,
+        69,
+        199,
+        26,
+        112,
+        195,
+        243,
+        254
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "hurricash_verifier_probe::AirCheckpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "pc",
+            "type": "u32"
+          },
+          {
+            "name": "folds",
+            "type": "u32"
+          },
+          {
+            "name": "depth",
+            "type": "u8"
+          },
+          {
+            "name": "stack",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                6
+              ]
+            }
+          },
+          {
+            "name": "accumulator",
+            "type": {
+              "array": [
+                "u64",
+                5
+              ]
+            }
+          },
+          {
+            "name": "selectors",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                10
+              ]
+            }
+          },
+          {
+            "name": "accepted",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::FriCheckpoint",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "reduction",
+            "type": "pubkey"
+          },
+          {
+            "name": "mmcs",
+            "type": "pubkey"
+          },
+          {
+            "name": "processed",
+            "type": "u8"
+          },
+          {
+            "name": "leaves",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "array": [
+                        "u8",
+                        48
+                      ]
+                    },
+                    88
+                  ]
+                },
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::MmcsCheckpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pcs",
+            "type": "pubkey"
+          },
+          {
+            "name": "fri",
+            "type": "pubkey"
+          },
+          {
+            "name": "starts",
+            "type": {
+              "array": [
+                "u32",
+                7
+              ]
+            }
+          },
+          {
+            "name": "layout_complete",
+            "type": "bool"
+          },
+          {
+            "name": "verified",
+            "type": "u8"
+          },
+          {
+            "name": "scan_tree",
+            "type": "u8"
+          },
+          {
+            "name": "pos",
+            "type": "u32"
+          },
+          {
+            "name": "siblings_read",
+            "type": "u16"
+          },
+          {
+            "name": "query",
+            "type": "u8"
+          },
+          {
+            "name": "leaf_offset",
+            "type": "u16"
+          },
+          {
+            "name": "live",
+            "type": "u8"
+          },
+          {
+            "name": "read",
+            "type": "u8"
+          },
+          {
+            "name": "write",
+            "type": "u8"
+          },
+          {
+            "name": "level",
+            "type": "u8"
+          },
+          {
+            "name": "order",
+            "type": {
+              "array": [
+                "u8",
+                88
+              ]
+            }
+          },
+          {
+            "name": "hash",
+            "type": {
+              "array": [
+                "u8",
+                201
+              ]
+            }
+          },
+          {
+            "name": "roots",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    48
+                  ]
+                },
+                7
+              ]
+            }
+          },
+          {
+            "name": "keys",
+            "type": {
+              "array": [
+                "u16",
+                88
+              ]
+            }
+          },
+          {
+            "name": "nodes",
+            "type": {
+              "vec": {
+                "array": [
+                  "u8",
+                  48
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::OodCheckpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "statement",
+            "type": {
+              "array": [
+                "u8",
+                240
+              ]
+            }
+          },
+          {
+            "name": "roots",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    6
+                  ]
+                },
+                3
+              ]
+            }
+          },
+          {
+            "name": "challenges",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "chunks",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    200
+                  ]
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "quotient",
+            "type": {
+              "array": [
+                "u64",
+                5
+              ]
+            }
+          },
+          {
+            "name": "processed",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::PcsCheckpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "ood",
+            "type": "pubkey"
+          },
+          {
+            "name": "prefix",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "total",
+            "type": "u32"
+          },
+          {
+            "name": "cursor",
+            "type": "u32"
+          },
+          {
+            "name": "state",
+            "type": {
+              "array": [
+                "u8",
+                201
+              ]
+            }
+          },
+          {
+            "name": "roots",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    6
+                  ]
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "polynomial",
+            "type": {
+              "array": [
+                "u8",
+                320
+              ]
+            }
+          },
+          {
+            "name": "batch",
+            "type": {
+              "array": [
+                "u64",
+                5
+              ]
+            }
+          },
+          {
+            "name": "folds",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                4
+              ]
+            }
+          },
+          {
+            "name": "indices",
+            "type": {
+              "array": [
+                "u16",
+                88
+              ]
+            }
+          },
+          {
+            "name": "sampled",
+            "type": "bool"
+          },
+          {
+            "name": "bound_buffer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::ReductionCheckpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "mmcs",
+            "type": "pubkey"
+          },
+          {
+            "name": "complete",
+            "type": "bool"
+          },
+          {
+            "name": "values",
+            "type": {
+              "vec": {
+                "array": [
+                  "u64",
+                  5
+                ]
+              }
+            }
+          },
+          {
+            "name": "scale",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                11
+              ]
+            }
+          },
+          {
+            "name": "claimed",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                11
+              ]
+            }
+          },
+          {
+            "name": "rows",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u64",
+                    5
+                  ]
+                },
+                10
+              ]
+            }
+          },
+          {
+            "name": "accumulator",
+            "type": {
+              "array": [
+                "u64",
+                5
+              ]
+            }
+          },
+          {
+            "name": "claims_done",
+            "type": "bool"
+          },
+          {
+            "name": "point",
+            "type": "u8"
+          },
+          {
+            "name": "offset",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::VerificationSequence",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "next",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hurricash_verifier_probe::VerificationSession",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "buffer",
+            "type": "pubkey"
+          },
+          {
+            "name": "upload",
+            "type": "pubkey"
+          },
+          {
+            "name": "ood",
+            "type": "pubkey"
+          },
+          {
+            "name": "pcs",
+            "type": "pubkey"
+          },
+          {
+            "name": "statement",
+            "type": {
+              "array": [
+                "u8",
+                240
+              ]
+            }
+          },
+          {
+            "name": "serial",
+            "type": "u64"
+          },
+          {
+            "name": "length",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "accepted",
+            "type": "bool"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Malformed",
+      "msg": "Malformed verifier input"
+    },
+    {
+      "code": 6001,
+      "name": "Invalid",
+      "msg": "Proof rejected"
+    }
+  ]
+}

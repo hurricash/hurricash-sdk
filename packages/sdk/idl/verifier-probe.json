@@ -1,0 +1,162 @@
+{
+  "address": "2UgS88rn7VfvVbnLz3HcF5Bkg8VVr7fJcMhENUZrRSws",
+  "metadata": {
+    "name": "hurricash_verifier_probe",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "verify",
+      "docs": [
+        "Measures actual verification in the SVM. Both inputs are read-only."
+      ],
+      "discriminator": [
+        133,
+        161,
+        141,
+        48,
+        120,
+        198,
+        88,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "public_inputs"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "verify_upload",
+      "docs": [
+        "Verifies the immutable payload of a sealed pool upload after its type prefix."
+      ],
+      "discriminator": [
+        184,
+        86,
+        194,
+        141,
+        193,
+        23,
+        139,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "public_inputs"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "compact_bench",
+      "docs": [
+        "Full membership candidate measured independently of the v1 vault."
+      ],
+      "discriminator": [
+        60,
+        254,
+        133,
+        106,
+        72,
+        209,
+        226,
+        168
+      ],
+      "accounts": [
+        {
+          "name": "public_inputs"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "permutation_bench",
+      "docs": [
+        "Performance control only. This instruction does not authorize any asset movement."
+      ],
+      "discriminator": [
+        113,
+        166,
+        197,
+        35,
+        245,
+        181,
+        221,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "public_inputs"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "profile_status",
+      "docs": [
+        "Read-only instruction used to check client and indexer deployment wiring."
+      ],
+      "discriminator": [
+        98,
+        202,
+        46,
+        133,
+        95,
+        232,
+        167,
+        241
+      ],
+      "accounts": [],
+      "args": []
+    },
+    {
+      "name": "verify_fixed",
+      "discriminator": [
+        57,
+        130,
+        178,
+        248,
+        50,
+        128,
+        99,
+        221
+      ],
+      "accounts": [
+        {
+          "name": "public_inputs"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Malformed",
+      "msg": "Malformed verifier input"
+    },
+    {
+      "code": 6001,
+      "name": "Invalid",
+      "msg": "Proof rejected"
+    }
+  ]
+}
