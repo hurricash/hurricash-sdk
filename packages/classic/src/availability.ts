@@ -1,9 +1,9 @@
 import { minimumStakeTokens, signatureFeeLamports } from './policy.ts';
 import { classicMainnetGenesis, classicProgram, type ClassicPin } from './chain.ts';
-import { bytesToHex, type PoolId } from '@hurricash/sdk';
+import { bytesToHex, pool, type PoolId } from '@hurricash/sdk';
 import { quoteFromDirectory, type createPoolRpc } from '@hurricash/sdk/rpc';
-import type { Directory, Operator, Quote } from '@hurricash/sdk/relayers';
-import { address, getPublicKeyFromAddress, signatureBytes, verifySignature } from '@solana/kit';
+import { rateFee, type Directory, type Operator, type Quote } from '@hurricash/sdk/relayers';
+import { address, getPublicKeyFromAddress, signature, signatureBytes, verifySignature } from '@solana/kit';
 
 export class RelayerHealthError extends Error {}
 
@@ -39,7 +39,7 @@ function pause(ms: number, signal: AbortSignal) {
 }
 
 // The response may come from an operator chosen by the user.
-async function healthJson(reply: Response) {
+async function workerJson(reply: Response) {
   const reader = reply.body?.getReader();
   if (!reader) throw Error();
   const bytes = new Uint8Array(8192);
@@ -76,7 +76,7 @@ async function readHealth(url: URL, signal: AbortSignal) {
         cache: 'no-store',
         signal: AbortSignal.any([active, AbortSignal.timeout(4_000)]),
       });
-      if (reply.ok) return await healthJson(reply);
+      if (reply.ok) return await workerJson(reply);
       await reply.body?.cancel();
     } catch {
       active.throwIfAborted();
@@ -164,4 +164,68 @@ export async function checkedClassicQuote(
     throw new RelayerHealthError('This relayer is unavailable.');
   await checkClassicWorker(identity(op, pin), pin, signal, true);
   return quoteFromDirectory({ ...list, operators: [{ ...op, eligible: true }] }, id, selected);
+}
+
+export function assertReviewedQuote(reviewed: Quote | null, current: Quote) {
+  if (!reviewed || reviewed.genesis !== current.genesis || reviewed.registry !== current.registry ||
+      reviewed.relayer !== current.relayer || reviewed.worker !== current.worker ||
+      reviewed.endpoint !== current.endpoint || reviewed.feeBps !== current.feeBps ||
+      reviewed.denominationLamports !== current.denominationLamports ||
+      reviewed.feeLamports !== current.feeLamports || reviewed.recipientLamports !== current.recipientLamports)
+    throw Error('The quote changed. Review the fee and try again.');
+}
+
+type PublicPayout = {
+  pool: PoolId;
+  recipient: string;
+  feeRecipient: string;
+  feeLamports: string;
+  expirySlot: number;
+  root: Uint8Array;
+  nullifier: Uint8Array;
+  proof: Uint8Array;
+};
+
+// A POST may have reached the worker even if its response is lost. Reconcile
+// the nullifier on chain before retrying. Never pass caller-owned fields through.
+export async function submitClassicPayout(quote: Quote, payout: PublicPayout) {
+  const amount = pool(payout.pool).lamports;
+  const fee = rateFee(amount, quote.feeBps);
+  if (quote.genesis !== classicMainnetGenesis || quote.denominationLamports !== String(amount) ||
+      quote.feeLamports !== String(fee) || quote.recipientLamports !== String(amount - fee) ||
+      payout.feeRecipient !== quote.worker || payout.feeLamports !== quote.feeLamports ||
+      !Number.isSafeInteger(payout.expirySlot) || payout.expirySlot < 1 ||
+      payout.root.length !== 32 || payout.nullifier.length !== 32 || payout.proof.length !== 256)
+    throw Error('The withdrawal does not match the reviewed quote.');
+  const url = workerUrl(quote, '/v2/withdrawals');
+  const nullifier = bytesToHex(payout.nullifier);
+  const body = JSON.stringify({
+    pool: payout.pool,
+    recipient: address(payout.recipient),
+    feeRecipient: address(payout.feeRecipient),
+    feeLamports: payout.feeLamports,
+    expirySlot: payout.expirySlot,
+    root: bytesToHex(payout.root),
+    nullifier,
+    proof: bytesToHex(payout.proof),
+  });
+  try {
+    const reply = await fetch(url, {
+      method: 'POST', body, headers: { 'content-type': 'application/json' },
+      credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+      signal: AbortSignal.timeout(45000),
+    });
+    if (!reply.ok) {
+      await reply.body?.cancel();
+      throw Error();
+    }
+    const row = await workerJson(reply);
+    if (reply.status === 200 && row?.state === 'finalized') return null;
+    if (reply.status !== 202 || !['submitted', 'submission_unknown'].includes(row?.state) ||
+        !Number.isSafeInteger(row.lastValidBlockHeight) || row.lastValidBlockHeight < 1 ||
+        typeof row.signature !== 'string') throw Error();
+    return signature(row.signature);
+  } catch {
+    throw Error('Submission unconfirmed. Check the public nullifier before retrying: ' + nullifier);
+  }
 }

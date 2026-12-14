@@ -34,6 +34,16 @@ assert.equal(registry.minFeeBps, 25);
 assert.equal(registry.maxFeeBps, 35);
 assert.notEqual(registry.stakingMode, 'uninitialized');
 assert(registry.operators.length > 0);
+if (registry.stakingMode === 'bootstrap') {
+  assert.equal(registry.mint, null);
+  assert.equal(registry.requiredStake, 0);
+  assert(registry.bootstrapOperator);
+  assert(registry.operators.every(op => op.operator === registry.bootstrapOperator));
+} else {
+  assert.equal(registry.stakingMode, 'required');
+  assert.equal(registry.requiredStake, 2000);
+  assert(registry.mint && registry.tokenProgram && registry.decimals !== null);
+}
 const records = registry.operators.map(op => ({
   record: op.address, feeBps: op.feeBps, operatingLamports: op.operatingLamports,
 }));

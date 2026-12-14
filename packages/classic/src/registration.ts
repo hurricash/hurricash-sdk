@@ -1,3 +1,4 @@
+import { minimumStakeTokens, signatureFeeLamports } from './policy.ts';
 import { address, getAddressDecoder, getBase64Encoder, isOffCurveAddress, type Address } from '@solana/kit';
 import { formatUnits, tokenAccount, type Directory } from '@hurricash/sdk/relayers';
 import type { createPoolRpc } from '@hurricash/sdk/rpc';
@@ -31,7 +32,7 @@ export async function checkRegistration(
   action: 'Stake' | 'Unstake' | 'Update',
 ) {
   if (list.stakingMode !== 'required' || !list.mint || !list.tokenProgram ||
-      list.decimals === null || !list.reserveLamports || list.requiredStake !== 2000)
+      list.decimals === null || !list.reserveLamports || list.requiredStake !== Number(minimumStakeTokens))
     throw Error('Public registration is not open on this network.');
   if (action !== 'Unstake' && (worker === owner || worker === system || isOffCurveAddress(worker)))
     throw Error('Choose a separate worker wallet that can sign transactions.');
@@ -42,7 +43,7 @@ export async function checkRegistration(
   }).send({ abortSignal: AbortSignal.timeout(15000) });
   const [ata, operating] = result.value;
   if (action !== 'Unstake') {
-    const funding = BigInt(list.reserveLamports) + 5000n;
+    const funding = BigInt(list.reserveLamports) + signatureFeeLamports;
     if (!operating || operating.executable || operating.owner !== system ||
         operating.space !== 0n || operating.lamports < funding)
       throw Error('Fund the worker wallet with at least ' + formatUnits(funding, 9) + ' SOL for the reserve and one signature.');
