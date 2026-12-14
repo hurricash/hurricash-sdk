@@ -210,7 +210,7 @@ test('Retry-After in seconds and HTTP date both cool the endpoint; operational R
 test('legacy and message-first v1 wire signatures can be acknowledged; capabilities fail over and retain the legacy fallback diagnosis', async (t) => {
   const h = {
     genesis,
-    chain: 'solana:devnet',
+    chain: 'solana:mainnet',
     poolProgram,
     blockhash: genesis,
     slot: 1,
@@ -257,10 +257,9 @@ test('known finalized history never regresses to a missing transaction', async (
   await c.request('getSignatureStatuses', [['sig']]);
   assert.deepEqual(await c.request('getTransaction', ['sig']), { slot: 9 });
 });
-test('Tatum shares the five-per-minute anonymous budget across public clusters; a ready alternate serves the data after the probe', async (t) => {
-  const dev = 'https://solana-devnet.gateway.tatum.io',
-    prod = 'https://solana-mainnet.gateway.tatum.io';
-  assert.deepEqual(publicRpcRateLimit(new URL(dev)), publicRpcRateLimit(new URL(prod)));
+test('clients share a five-per-minute anonymous budget and use a ready alternate', async (t) => {
+  const prod = 'https://solana-mainnet.gateway.tatum.io';
+  assert.equal(publicRpcRateLimit(new URL(prod))?.minimumIntervalMs, 12_100);
   const requests: string[] = [];
   t.mock.method(globalThis, 'fetch', async (u: string, i: RequestInit) => {
     const q = JSON.parse(String(i.body));
@@ -268,16 +267,16 @@ test('Tatum shares the five-per-minute anonymous budget across public clusters; 
     return Response.json({
       jsonrpc: '2.0',
       id: q.id,
-      result: q.method === 'getGenesisHash' ? (u.includes('main') ? main : genesis) : 44,
+      result: q.method === 'getGenesisHash' ? main : 44,
     });
   });
-  const c = createRpcTransport([dev, 'https://test-budgetdev.example'], genesis, { minimumIntervalMs: 0 });
+  const c = createRpcTransport([prod, 'https://budget-a.example'], main, { minimumIntervalMs: 0 });
   assert.equal(await c.request('getSlot'), 44);
   const m = createRpcTransport([prod, 'https://test-budgetmain.example'], main, { minimumIntervalMs: 0 });
   assert.equal(await m.request('getSlot'), 44);
   assert.deepEqual(
     requests.filter((x) => x.includes('tatum.io')),
-    [dev + ' getGenesisHash'],
+    [prod + ' getGenesisHash'],
   );
 });
 

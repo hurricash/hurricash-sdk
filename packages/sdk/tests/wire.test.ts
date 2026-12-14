@@ -21,11 +21,9 @@ const vector = JSON.parse(
   readFileSync(new URL('../../../verification/withdrawal.json', import.meta.url), 'utf8'),
 );
 const get = (name: string) => hexToBytes(vector[name]);
-test('wallet chain labels follow public and private ledger identities', () => {
+test('wallet requests reject unrelated ledgers', () => {
   assert.equal(walletChainForGenesis('5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'), 'solana:mainnet');
-  assert.equal(walletChainForGenesis('EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG'), 'solana:devnet');
-  assert.equal(walletChainForGenesis('4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY'), 'solana:testnet');
-  assert.equal(walletChainForGenesis(vector.genesis), 'solana:localnet');
+  assert.throws(() => walletChainForGenesis(vector.genesis), /Mainnet/);
 });
 test('Rust, Python and TypeScript wire digests agree', () => {
   const ctx = poolContext(get('genesis'), get('program'), get('pool'), BigInt(vector.nominal));
@@ -48,14 +46,14 @@ test('Rust, Python and TypeScript wire digests agree', () => {
   assert.equal(bytesToHex(i), vector.intent);
   assert.equal(bytesToHex(digest(3, digest(1, note), i)), vector.auth);
 });
-test('seven distinct pool contexts and exact lamports', async () => {
+test('six distinct pool contexts and exact lamports', async () => {
   assert.equal(
     new Set(await Promise.all(POOLS.map(async (p) => bytesToHex(await localContext(p.id))))).size,
-    7,
+    6,
   );
   assert.deepEqual(
     POOLS.map((p) => p.lamports),
-    [10_000_000n, 100_000_000n, 1_000_000_000n, 10_000_000_000n, 25_000_000_000n, 50_000_000_000n, 100_000_000_000n],
+    [100_000_000n, 1_000_000_000n, 10_000_000_000n, 25_000_000_000n, 50_000_000_000n, 100_000_000_000n],
   );
   assert.throws(() => u64(-1n));
   assert.throws(() => u64(1n << 64n));

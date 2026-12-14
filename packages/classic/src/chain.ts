@@ -1,3 +1,4 @@
+import { mainnetGenesis } from '@hurricash/sdk/network';
 import {
   AccountRole,
   address,
@@ -69,16 +70,14 @@ async function pda(label: string, ...seeds: Uint8Array[]) {
     })
   )[0];
 }
-export const classicMainnetGenesis = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
-export const classicDevnetGenesis = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
-const productionPools = POOLS.filter((p) => !p.test);
-export function classicPools(genesis: string) {
-  return genesis === classicMainnetGenesis ? productionPools : POOLS;
+export const classicMainnetGenesis = mainnetGenesis;
+export function classicPools(genesis: string = mainnetGenesis) {
+  if (genesis !== mainnetGenesis) throw Error("Expected a Solana Mainnet genesis.");
+  return POOLS;
 }
 export async function classicContext(genesis: string, id: PoolId) {
+  if (genesis !== mainnetGenesis) throw Error("This note belongs to another network.");
   const denomination = pool(id);
-  if (genesis === classicMainnetGenesis && denomination.test)
-    throw Error("This test denomination is unavailable on mainnet.");
   const amount = denomination.lamports;
   return {
     genesis: address(genesis),
@@ -350,13 +349,12 @@ function record(value: unknown): Record<string, unknown> {
     throw Error("Invalid Classic release pin.");
   return value as Record<string, unknown>;
 }
-function parseProgramPin(value: unknown, genesis: string): ProgramPin {
+function parseProgramPin(value: unknown): ProgramPin {
   const { slot, sha256, authority } = record(value);
   if (
     typeof slot !== "number" ||
     !Number.isSafeInteger(slot) ||
-    slot < 0 ||
-    ((genesis === classicDevnetGenesis || genesis === classicMainnetGenesis) && slot === 0) ||
+    slot <= 0 ||
     typeof sha256 !== "string" ||
     !/^[0-9a-f]{64}$/.test(sha256) ||
     (authority !== null && typeof authority !== "string")
@@ -370,13 +368,13 @@ function parseProgramPin(value: unknown, genesis: string): ProgramPin {
 }
 export function parseClassicPin(value: unknown): ClassicPin {
   const data = record(value);
-  if (typeof data.genesis !== "string")
+  if (data.genesis !== mainnetGenesis)
     throw Error("Classic release is unavailable for this network.");
   const genesis = address(data.genesis);
   return {
     genesis,
-    ...parseProgramPin(data, genesis),
-    registry: parseProgramPin(data.registry, genesis),
+    ...parseProgramPin(data),
+    registry: parseProgramPin(data.registry),
   };
 }
 

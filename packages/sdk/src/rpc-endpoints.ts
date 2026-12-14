@@ -1,11 +1,7 @@
-export type PublicRpcCluster = 'devnet' | 'mainnet';
+export type PublicRpcCluster = 'mainnet';
 
-/** Credential-free endpoints checked in verification/results/public-rpc-endpoints.json. */
+/** Credential-free Mainnet endpoints. Verify genesis before routing requests. */
 export const PUBLIC_SOLANA_RPC_ENDPOINTS = {
-  devnet: [
-    'https://api.devnet.solana.com',
-    'https://solana-devnet.gateway.tatum.io',
-  ],
   mainnet: [
     'https://solana-rpc.publicnode.com',
     'https://solana.api.pocket.network',
@@ -26,13 +22,11 @@ export function publicRpcRateLimit(
   )
     return;
   if (
-    url.host === 'solana-devnet.gateway.tatum.io' ||
     url.host === 'solana-mainnet.gateway.tatum.io'
   )
     return { bucket: 'tatum-public', minimumIntervalMs: 12_100 };
   if (
     [
-      'api.devnet.solana.com',
       'api.mainnet.solana.com',
       'api.mainnet-beta.solana.com',
     ].includes(url.host)

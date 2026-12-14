@@ -7,8 +7,8 @@ import { classicContext } from '@hurricash/classic/chain';
 import { classicDepth, classicMerklePath, fieldBytes, makeClassicNote, openClassicNote, readField, scalarModulus, withdrawalFields } from '@hurricash/classic';
 import { proveWithdrawal, verifyWithdrawal } from '@hurricash/classic/prover';
 
-const genesis = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
-const mainnet = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
+const otherNetwork = '11111111111111111111111111111111';
+const genesis = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
 const ctx = await classicContext(genesis, '1');
 const terms = { recipient: ctx.program, feeRecipient: ctx.pool, feeLamports: 2_500_000n, expirySlot: 900_000n };
 const assets = new URL('../artifacts/', import.meta.url);
@@ -23,7 +23,7 @@ test('a backup binds the seed to the network, program and denomination', async (
   assert.deepEqual(opened.context, ctx);
   assert.deepEqual(opened.commitment, note.commitment);
   assert.equal(opened.secret.length, 32);
-  await assert.rejects(openClassicNote(note.text.replace(genesis, mainnet)), /checksum/);
+  await assert.rejects(openClassicNote(note.text.replace(genesis, otherNetwork)), /network/);
   await assert.rejects(openClassicNote(note.text.replace('-1-', '-25-')), /checksum/);
   await assert.rejects(openClassicNote(note.text.replace('v2', 'v1')));
   const last = note.text.at(-1);
@@ -32,14 +32,14 @@ test('a backup binds the seed to the network, program and denomination', async (
 });
 
 test('the v2 backup and field encoding match the fixed test vector', async () => {
-  const ctx = await classicContext('11111111111111111111111111111111', '0.01');
-  const text = 'hurricash-sol-v2-' + ctx.genesis + '-0.01-' + '01'.repeat(32) + '-b544d98114a22bc1';
+  const ctx = await classicContext(genesis, '0.1');
+  const text = 'hurricash-sol-v2-' + ctx.genesis + '-0.1-' + '01'.repeat(32) + '-7929d4a47fbe3f08';
   assert.equal(bytesToHex((await openClassicNote(text)).commitment),
-    '03ffa447d257bdcb14399078571fb3bb0b57b5c1ad8d5ed2b4de860f2dfa3d38');
-  const terms = { recipient: ctx.program, feeRecipient: ctx.pool, feeLamports: 30000n, expirySlot: 69n };
+    '1a7807c280c1c65e9ce4c0c85e6b3acdcbd80b71a1bfedbbc7efd8647c0d43a6');
+  const terms = { recipient: ctx.program, feeRecipient: ctx.pool, feeLamports: 300000n, expirySlot: 69n };
   assert.deepEqual(withdrawalFields(ctx, terms), {
-    scope: 269938705298532754985790308653554737527303850617227389435525337245474414405n,
-    message: 179299454096999496784484700175697316048377532799692087943462715720817532579n,
+    scope: 441338601681723223877669390223406819869262304165293635646371212111751627774n,
+    message: 446763795978501821865269933800210212292893117937086718306702675150030141457n,
   });
 });
 
@@ -72,7 +72,7 @@ test('real proofs bind every payout field and consume one nullifier per note in 
     { recipient: ctx.pool }, { feeRecipient: ctx.program },
     { feeLamports: terms.feeLamports + 1n }, { expirySlot: terms.expirySlot + 1n },
   ]) assert.equal(await verifyWithdrawal(ctx, { ...terms, ...change }, withdrawal), false);
-  for (const context of [await classicContext(mainnet, '1'), await classicContext(genesis, '25')])
+  for (const context of [{ ...ctx, genesis: otherNetwork as typeof ctx.genesis }, await classicContext(genesis, '25')])
     assert.equal(await verifyWithdrawal(context, terms, withdrawal), false);
   for (const change of [{ root: fieldBytes(2n) }, { nullifier: fieldBytes(1n) },
     { proof: new Uint8Array(256) }, { proof: new Uint8Array(256).fill(255) }, { proof: withdrawal.proof.subarray(1) }])

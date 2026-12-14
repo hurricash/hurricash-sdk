@@ -1,4 +1,5 @@
-import { classicDevnetGenesis, classicMainnetGenesis, classicProgram, type ClassicPin } from './chain.ts';
+import { minimumStakeTokens, signatureFeeLamports } from './policy.ts';
+import { classicMainnetGenesis, classicProgram, type ClassicPin } from './chain.ts';
 import { bytesToHex, type PoolId } from '@hurricash/sdk';
 import { quoteFromDirectory, type createPoolRpc } from '@hurricash/sdk/rpc';
 import type { Directory, Operator, Quote } from '@hurricash/sdk/relayers';
@@ -139,12 +140,12 @@ export async function checkClassicWorker(
 // directory has already checked the registry, owner, stake, rate and reserve.
 export function mayCheckWorker(list: Directory, op: Operator) {
   if (list.stakingMode === 'required' && (list.decimals === null || !list.mint || !list.tokenProgram ||
-      BigInt(op.stakedUnits) < 2000n * 10n ** BigInt(list.decimals))) return false;
+      BigInt(op.stakedUnits) < minimumStakeTokens * 10n ** BigInt(list.decimals))) return false;
   if (list.stakingMode === 'bootstrap' && op.operator !== list.bootstrapOperator) return false;
   if (list.stakingMode === 'uninitialized') return false;
-  if (list.genesis === classicDevnetGenesis) return op.eligible;
+  if (list.genesis !== classicMainnetGenesis) return false;
   return (op.eligible || op.status === 'Offline' || op.status === 'Check on selection') && list.reserveLamports !== null &&
-    BigInt(op.operatingLamports) >= BigInt(list.reserveLamports) + 5000n;
+    BigInt(op.operatingLamports) >= BigInt(list.reserveLamports) + signatureFeeLamports;
 }
 
 export function identity(op: Operator, pin: ClassicPin): Identity {
@@ -161,7 +162,6 @@ export async function checkedClassicQuote(
   const op = list.operators.find((candidate) => candidate.address === selected);
   if (list.genesis !== pin.genesis || !op || !mayCheckWorker(list, op))
     throw new RelayerHealthError('This relayer is unavailable.');
-  const requireSignature = !op.eligible || pin.genesis === classicMainnetGenesis;
-  await checkClassicWorker(identity(op, pin), pin, signal, requireSignature ? true : 'if-supported');
+  await checkClassicWorker(identity(op, pin), pin, signal, true);
   return quoteFromDirectory({ ...list, operators: [{ ...op, eligible: true }] }, id, selected);
 }

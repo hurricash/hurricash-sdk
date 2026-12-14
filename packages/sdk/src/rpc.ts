@@ -126,10 +126,7 @@ export function createPoolRpc(endpoint: string | readonly string[], expectedGene
     await checkNetwork();
     if (chain !== walletChainForGenesis(genesis))
       throw new Error('Wallet chain does not match the RPC genesis.');
-    const sources = typeof endpoint === 'string' ? [endpoint] : endpoint;
-    const loopback = sources.every(source => ['localhost', '127.0.0.1', '[::1]'].includes(new URL(source).hostname));
-    if (fixtureDepositor && (!loopback || chain !== 'solana:localnet'))
-      throw new Error('Qualification deposits require a private loopback validator.');
+    if (fixtureDepositor) throw Error('This release does not accept a fixture depositor.');
     const slot = await rpc.getSlot({ commitment: 'finalized' }).send(timeout());
     const head = await rpc
       .getLatestBlockhash({ commitment: 'finalized', minContextSlot: slot })
@@ -145,7 +142,7 @@ export function createPoolRpc(endpoint: string | readonly string[], expectedGene
       sponsor: null,
       directSubmission: true,
       privateSettlementEnabled: false,
-      localDepositAccount: fixtureDepositor ? address(fixtureDepositor) : null,
+      localDepositAccount: null,
     };
   }
   async function pools() {

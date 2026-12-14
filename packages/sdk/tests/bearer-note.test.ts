@@ -14,18 +14,18 @@ import {
 import { chainPool, depositInstruction, poolProgram } from '../src/chain.ts';
 import { bytesToHex, noteIdentifiers, POOLS } from '../src/index.ts';
 
-const devnet = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
+const fixtureGenesis = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 const mainnet = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
 const fixtureSecret = Uint8Array.from({ length: 64 }, (_, i) => i);
-const vector = `${BEARER_NOTE_PREFIX}${devnet}-25-${bytesToHex(fixtureSecret)}-162268db8b48b62c`;
+const vector = `${BEARER_NOTE_PREFIX}${fixtureGenesis}-25-${bytesToHex(fixtureSecret)}-162268db8b48b62c`;
 
 test('reads the V1 checksum vector and preserves the original deposit and spend identifiers', async () => {
-  assert.equal(encodeBearerNote(devnet, '25', fixtureSecret), vector);
-  const { context } = await chainPool(devnet, '25');
+  assert.equal(encodeBearerNote(fixtureGenesis, '25', fixtureSecret), vector);
+  const { context } = await chainPool(fixtureGenesis, '25');
   const ids = noteIdentifiers(fixtureSecret, context);
   const restored = await openBearerNote(vector);
   assert.deepEqual(restored, {
-    genesis: devnet,
+    genesis: fixtureGenesis,
     program: poolProgram,
     pool: '25',
     secret: fixtureSecret,
@@ -34,7 +34,7 @@ test('reads the V1 checksum vector and preserves the original deposit and spend 
   });
   restored.secret.fill(0);
   assert.deepEqual(await readBearerNote(vector), {
-    genesis: devnet,
+    genesis: fixtureGenesis,
     program: poolProgram,
     pool: '25',
     commitment: bytesToHex(ids.commitment),
@@ -43,10 +43,10 @@ test('reads the V1 checksum vector and preserves the original deposit and spend 
 
 test('a freshly generated note restores the displayed commitment in each denomination', async () => {
   for (const { id } of POOLS) {
-    const { text, ...header } = await makeBearerNote(devnet, id);
+    const { text, ...header } = await makeBearerNote(fixtureGenesis, id);
     assert.deepEqual(await readBearerNote(text), header);
     assert.equal(header.pool, id);
-    const second = await makeBearerNote(devnet, id);
+    const second = await makeBearerNote(fixtureGenesis, id);
     assert.notEqual(second.commitment, header.commitment);
   }
 });
@@ -55,7 +55,7 @@ test('the same secret in another pool or genesis yields a distinct commitment an
   const opened = await Promise.all([
     openBearerNote(vector),
     openBearerNote(encodeBearerNote(mainnet, '25', fixtureSecret)),
-    openBearerNote(encodeBearerNote(devnet, '50', fixtureSecret)),
+    openBearerNote(encodeBearerNote(fixtureGenesis, '50', fixtureSecret)),
   ]);
   for (const field of ['commitment', 'nullifier'] as const)
     assert.equal(new Set(opened.map((n) => bytesToHex(n[field]))).size, opened.length);
@@ -67,9 +67,9 @@ test('rejects changes to any field, noncanonical inputs, and truncated or extend
   for (const damaged of [
     vector.replace('sol-', 'eth-'),
     vector.replace('v1-', 'v2-'),
-    vector.replace(devnet, mainnet),
-    vector.replace(devnet, '1' + devnet),
-    vector.replace(devnet, '0'.repeat(44)),
+    vector.replace(fixtureGenesis, mainnet),
+    vector.replace(fixtureGenesis, '1' + fixtureGenesis),
+    vector.replace(fixtureGenesis, '0'.repeat(44)),
     vector.replace('-25-', '-50-'),
     vector.replace('-25-', '-25.0-'),
     vector.replace('-25-', '-5-'),
@@ -86,20 +86,20 @@ test('rejects changes to any field, noncanonical inputs, and truncated or extend
     await assert.rejects(openBearerNote(damaged), (error: Error) => !error.message.includes(hex));
   }
   for (const length of [0, 32, 63, 65, 128])
-    assert.throws(() => encodeBearerNote(devnet, '25', new Uint8Array(length)));
+    assert.throws(() => encodeBearerNote(fixtureGenesis, '25', new Uint8Array(length)));
 });
 
 test('serializes the invoice checksum vector using only public fields', () => {
   const commitment = bytesToHex(fixtureSecret.subarray(0, 48));
-  const header = { genesis: devnet, program: poolProgram, pool: '25' as const, commitment };
+  const header = { genesis: fixtureGenesis, program: poolProgram, pool: '25' as const, commitment };
   const encoded = encodeDepositInvoice(header);
-  assert.equal(encoded, `${DEPOSIT_INVOICE_PREFIX}${devnet}-25-${commitment}-4c182fdcee418f75`);
+  assert.equal(encoded, `${DEPOSIT_INVOICE_PREFIX}${fixtureGenesis}-25-${commitment}-4c182fdcee418f75`);
   assert.deepEqual(readDepositInvoice(encoded), header);
   assert.throws(() => encodeDepositInvoice({ ...header, program: mainnet }));
   assert.throws(() => encodeDepositInvoice({ ...header, commitment: commitment.toUpperCase() }));
   assert.throws(() => encodeDepositInvoice({ ...header, commitment: bytesToHex(fixtureSecret) }));
   for (const invalid of [
-    encoded.replace(devnet, mainnet),
+    encoded.replace(fixtureGenesis, mainnet),
     encoded.replace('-25-', '-50-'),
     encoded.replace('-25-', '-25.0-'),
     encoded.replace(commitment, 'ff' + commitment.slice(2)),
@@ -120,7 +120,7 @@ test('third-party invoice funding builds the identical deposit instruction witho
   await assert.rejects(openBearerNote(invoice));
   const request = readDepositInvoice(invoice);
   const payer = address(mainnet);
-  const expected = await depositInstruction(devnet, '25', payer, opened.commitment, 0);
+  const expected = await depositInstruction(fixtureGenesis, '25', payer, opened.commitment, 0);
   const actual = await depositInstruction(
     request.genesis,
     request.pool,

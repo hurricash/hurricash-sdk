@@ -15,8 +15,6 @@
     "./rpc-endpoints": "./src/rpc-endpoints.ts",
     "./prepared-relay": "./src/prepared-relay.ts",
     "./staged": "./src/staged.ts",
-    "./independent-admission": "./src/independent-admission.ts",
-    "./devnet-admission": "./src/devnet-admission.ts",
     "./settlement": "./src/settlement.ts",
     "./relayers": "./src/relayers.ts",
     "./witness": "./src/witness.ts"

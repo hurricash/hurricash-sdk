@@ -14,7 +14,7 @@ import {
   parseClassicPin,
 } from "@hurricash/classic/chain";
 
-const genesis = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const genesis = classicMainnetGenesis;
 const loader = address("BPFLoaderUpgradeab1e11111111111111111111111");
 const authority = address("GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq");
 const elf = Uint8Array.of(0x7f, 69, 76, 70, 23, 40, 181);
@@ -107,12 +107,12 @@ test("the two executable pins include zero-filled capacity and mutable or revoke
   }
   const prod = { ...pin, genesis: classicMainnetGenesis };
   assert.deepEqual(parseClassicPin(prod), prod);
-  await assert.rejects(assertClassicRelease(node, prod), /genesis/i);
+  await assert.rejects(assertClassicRelease(node, { ...prod, genesis: loader }), /network/i);
   assert.throws(() => parseClassicPin({ ...prod, slot: 0 }));
   assert.throws(() => parseClassicPin({ ...prod, registry: { ...prod.registry, slot: 0 } }));
   assert.deepEqual(classicPools(classicMainnetGenesis).map(p => p.id), ["0.1","1","10","25","50","100"]);
-  await assert.rejects(classicContext(classicMainnetGenesis, "0.01"), /test denomination/);
-  assert.equal(classicPools(genesis).length, 7);
+  await assert.rejects(classicContext(classicMainnetGenesis, "0.01" as never), /Unknown pool/);
+  assert.throws(() => classicPools(loader), /Mainnet/);
 });
 
 test("only zero extension is accepted when matching each installed ELF to local bytes", async () => {

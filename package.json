@@ -11,7 +11,8 @@
     "test:sdk": "node --import tsx --test packages/sdk/tests/*.test.ts",
     "test:classic": "npm run test -w @hurricash/classic",
     "check:artifacts": "npm run check:artifacts -w @hurricash/classic",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:mainnet": "node --import tsx scripts/check-mainnet.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

@@ -19,12 +19,12 @@ The artifact check compares SHA-256 digests and exports the verification key fro
 
 ## Derive a pool address offline
 
-Run this example from the repository root. It derives the Devnet address of the 1 SOL pool without contacting a node.
+Run this example from the repository root. It derives the Mainnet address of the 1 SOL pool without contacting a node.
 
 ```sh
 node --import tsx --input-type=module <<'JS'
-import { classicContext, classicDevnetGenesis } from '@hurricash/classic/chain';
-const pool = await classicContext(classicDevnetGenesis, '1');
+import { classicContext, classicMainnetGenesis } from '@hurricash/classic/chain';
+const pool = await classicContext(classicMainnetGenesis, '1');
 console.log(pool.pool, pool.amount.toString(), 'lamports');
 JS
 ```
@@ -40,8 +40,14 @@ JS
 | [Wallet guards](packages/classic/src/wallet-guards.ts) | Validation of wallet transaction changes |
 | [RPC](packages/sdk/src/rpc.ts) | Genesis checks and endpoint selection |
 
-The [release files](releases) identify the expected Classic and registry program deployments on each network. Validate the selected file with `parseClassicPin` and check the deployed program accounts with `assertClassicRelease` before signing. A program upgrade requires a new verified pin.
+The [release files](releases) identify the expected Classic and registry program deployments on Mainnet. Validate the selected file with `parseClassicPin` and check the deployed program accounts with `assertClassicRelease` before signing. A program upgrade requires a new verified pin.
 
 Keep note contents on the client. Anyone who obtains a funded note can use it. Use the matching network and note version throughout the withdrawal.
 
 [User guides](https://github.com/hurricash/hurricash-docs) · [Interface](https://github.com/hurricash/hurricash-interface) · [Relayer](https://github.com/hurricash/hurricash-relayer)
+
+## Read the live deployment
+
+Run `npm run check:mainnet` to verify both program deployments, all six pools and the registry through read-only RPC requests. To check the signed availability and fee split of one worker, review its URL first and pass the corresponding **record address** with `npm run check:mainnet -- <record-address>`. That step contacts the selected operator. Set `HURRICASH_RPC_URL` for a specific HTTPS RPC. Neither check requires a wallet.
+
+The [wallet and proof policy](packages/classic/src/policy.ts) sets the priority fee and the 900-slot proof window shared by the browser and CLI. Both clients recheck the accepted roots and slot after proving.

@@ -17,6 +17,7 @@
     ]
   },
   "include": [
-    "packages/*/src"
+    "packages/*/src",
+    "scripts"
   ]
 }

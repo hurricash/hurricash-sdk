@@ -6,7 +6,6 @@ import { address, getAddressEncoder, getProgramDerivedAddress } from '@solana/ki
 export { bytesToHex, hexToBytes };
 export const DEPTH = 20;
 export const POOLS = [
-  { id: '0.01', lamports: 10_000_000n, test: true },
   { id: '0.1', lamports: 100_000_000n, test: false },
   { id: '1', lamports: 1_000_000_000n, test: false },
   { id: '10', lamports: 10_000_000_000n, test: false },

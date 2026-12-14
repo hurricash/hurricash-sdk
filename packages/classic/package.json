@@ -10,7 +10,8 @@
     "./chain": "./src/chain.ts",
     "./wallet-guards": "./src/wallet-guards.ts",
     "./prover": "./src/prover.ts",
-    "./artifacts/*": "./artifacts/*"
+    "./artifacts/*": "./artifacts/*",
+    "./policy": "./src/policy.ts"
   },
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
