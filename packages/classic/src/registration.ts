@@ -1,6 +1,6 @@
-import { minimumStakeTokens, signatureFeeLamports } from './policy.ts';
+import { signatureFeeLamports } from './policy.ts';
 import { address, getAddressDecoder, getBase64Encoder, isOffCurveAddress, type Address } from '@solana/kit';
-import { formatUnits, tokenAccount, type Directory } from '@hurricash/sdk/relayers';
+import { validStakePolicy, formatUnits, tokenAccount, type Directory } from '@hurricash/sdk/relayers';
 import type { createPoolRpc } from '@hurricash/sdk/rpc';
 
 const system = '11111111111111111111111111111111';
@@ -32,7 +32,7 @@ export async function checkRegistration(
   action: 'Stake' | 'Unstake' | 'Update',
 ) {
   if (list.stakingMode !== 'required' || !list.mint || !list.tokenProgram ||
-      list.decimals === null || !list.reserveLamports || list.requiredStake !== Number(minimumStakeTokens))
+      list.decimals === null || !list.reserveLamports || !validStakePolicy(list))
     throw Error('Public registration is not open on this network.');
   if (action !== 'Unstake' && (worker === owner || worker === system || isOffCurveAddress(worker)))
     throw Error('Choose a separate worker wallet that can sign transactions.');

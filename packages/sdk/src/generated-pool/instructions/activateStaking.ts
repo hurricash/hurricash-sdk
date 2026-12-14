@@ -14,6 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU64Decoder,
+  getU64Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -27,9 +29,9 @@ import {
   type InstructionWithAccounts,
   type InstructionWithData,
   type ReadonlyAccount,
-  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
+  type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
@@ -58,13 +60,15 @@ export type ActivateStakingInstruction<
   TAccountProgramData extends string | AccountMeta<string> = string,
   TAccountRegistry extends string | AccountMeta<string> = string,
   TAccountMint extends string | AccountMeta<string> = string,
+  TAccountSystemProgram extends string | AccountMeta<string> =
+    "11111111111111111111111111111111",
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
       TAccountAuthority extends string
-        ? ReadonlySignerAccount<TAccountAuthority> &
+        ? WritableSignerAccount<TAccountAuthority> &
             AccountSignerMeta<TAccountAuthority>
         : TAccountAuthority,
       TAccountProgram extends string
@@ -79,19 +83,28 @@ export type ActivateStakingInstruction<
       TAccountMint extends string
         ? ReadonlyAccount<TAccountMint>
         : TAccountMint,
+      TAccountSystemProgram extends string
+        ? ReadonlyAccount<TAccountSystemProgram>
+        : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
   >;
 
 export type ActivateStakingInstructionData = {
   discriminator: ReadonlyUint8Array;
+  expectedSupply: bigint;
 };
 
-export type ActivateStakingInstructionDataArgs = {};
+export type ActivateStakingInstructionDataArgs = {
+  expectedSupply: number | bigint;
+};
 
 export function getActivateStakingInstructionDataEncoder(): FixedSizeEncoder<ActivateStakingInstructionDataArgs> {
   return transformEncoder(
-    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["expectedSupply", getU64Encoder()],
+    ]),
     (value) => ({ ...value, discriminator: ACTIVATE_STAKING_DISCRIMINATOR }),
   );
 }
@@ -99,6 +112,7 @@ export function getActivateStakingInstructionDataEncoder(): FixedSizeEncoder<Act
 export function getActivateStakingInstructionDataDecoder(): FixedSizeDecoder<ActivateStakingInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["expectedSupply", getU64Decoder()],
   ]);
 }
 
@@ -118,12 +132,16 @@ export type ActivateStakingInput<
   TAccountProgramData extends InstructionAccountInput = InstructionAccountInput,
   TAccountRegistry extends InstructionAccountInput = InstructionAccountInput,
   TAccountMint extends InstructionAccountInput = InstructionAccountInput,
+  TAccountSystemProgram extends InstructionAccountInput =
+    InstructionAccountInput,
 > = {
   authority: TAccountAuthority;
   program?: TAccountProgram;
   programData: TAccountProgramData;
   registry: TAccountRegistry;
   mint: TAccountMint;
+  systemProgram?: TAccountSystemProgram;
+  expectedSupply: ActivateStakingInstructionDataArgs["expectedSupply"];
 };
 
 export function getActivateStakingInstruction<
@@ -132,6 +150,7 @@ export function getActivateStakingInstruction<
   TAccountProgramData extends InstructionAccountInput,
   TAccountRegistry extends InstructionAccountInput,
   TAccountMint extends InstructionAccountInput,
+  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof HURRICASH_POOL_PROGRAM_ADDRESS,
 >(
   input: ActivateStakingInput<
@@ -139,7 +158,8 @@ export function getActivateStakingInstruction<
     TAccountProgram,
     TAccountProgramData,
     TAccountRegistry,
-    TAccountMint
+    TAccountMint,
+    TAccountSystemProgram
   >,
   config?: {
     programAddress?: TProgramAddress | { readonly address: TProgramAddress };
@@ -165,6 +185,10 @@ export function getActivateStakingInstruction<
   ResolvedInstructionAccountMeta<
     TAccountMint,
     InstructionAccountInputAddress<TAccountMint>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountSystemProgram,
+    InstructionAccountInputAddress<TAccountSystemProgram>
   >
 > {
   // Program address.
@@ -183,7 +207,7 @@ export function getActivateStakingInstruction<
     authority: {
       value: input.authority ?? null,
       isSigner: true,
-      isWritable: false,
+      isWritable: true,
     },
     program: {
       value: input.program ?? null,
@@ -201,16 +225,28 @@ export function getActivateStakingInstruction<
       isWritable: true,
     },
     mint: { value: input.mint ?? null, isSigner: false, isWritable: false },
+    systemProgram: {
+      value: input.systemProgram ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   // Resolve default values.
   if (!accounts.program.value) {
     accounts.program.value =
       "3U99wa39kqXSvK2ni5MtAUUqjuWdU9brKZoRwmP7CcNL" as Address<"3U99wa39kqXSvK2ni5MtAUUqjuWdU9brKZoRwmP7CcNL">;
+  }
+  if (!accounts.systemProgram.value) {
+    accounts.systemProgram.value =
+      "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
   return Object.freeze({
@@ -220,8 +256,11 @@ export function getActivateStakingInstruction<
       getAccountMeta("programData", accounts.programData),
       getAccountMeta("registry", accounts.registry),
       getAccountMeta("mint", accounts.mint),
+      getAccountMeta("systemProgram", accounts.systemProgram),
     ],
-    data: getActivateStakingInstructionDataEncoder().encode({}),
+    data: getActivateStakingInstructionDataEncoder().encode(
+      args as ActivateStakingInstructionDataArgs,
+    ),
     programAddress,
   } as ActivateStakingInstruction<
     TProgramAddress,
@@ -244,6 +283,10 @@ export function getActivateStakingInstruction<
     ResolvedInstructionAccountMeta<
       TAccountMint,
       InstructionAccountInputAddress<TAccountMint>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountSystemProgram,
+      InstructionAccountInputAddress<TAccountSystemProgram>
     >
   >);
 }
@@ -259,6 +302,7 @@ export type ParsedActivateStakingInstruction<
     programData: TAccountMetas[2];
     registry: TAccountMetas[3];
     mint: TAccountMetas[4];
+    systemProgram: TAccountMetas[5];
   };
   data: ActivateStakingInstructionData;
 };
@@ -271,12 +315,12 @@ export function parseActivateStakingInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedActivateStakingInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 5) {
+  if (instruction.accounts.length < 6) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 5,
+        expectedAccountMetas: 6,
       },
     );
   }
@@ -294,6 +338,7 @@ export function parseActivateStakingInstruction<
       programData: getNextAccount(),
       registry: getNextAccount(),
       mint: getNextAccount(),
+      systemProgram: getNextAccount(),
     },
     data: getActivateStakingInstructionDataDecoder().decode(instruction.data),
   };

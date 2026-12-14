@@ -46,6 +46,10 @@ Keep note contents on the client. Anyone who obtains a funded note can use it. U
 
 [User guides](https://github.com/hurricash/hurricash-docs) · [Interface](https://github.com/hurricash/hurricash-interface) · [Relayer](https://github.com/hurricash/hurricash-relayer)
 
+## Registration policy
+
+The current deployment remains in bootstrap mode. Public registration requires the supply-aware programs and an official mint. `minimumStakeUnits(supply)` returns 0.5% of the total token supply at activation, rounded up to a whole base unit. `registryStakePolicy` decodes the 113-byte bootstrap account or the 121-byte active account. Compare `requiredStakeBaseUnits` and `stakedUnits` as integers. The `requiredStake` string uses the mint's decimals for display. Later burns leave this minimum unchanged.
+
 ## Read the live deployment
 
 Run `npm run check:mainnet` to verify both program deployments, all six pools and the registry through read-only RPC requests. To check the signed availability and fee split of one worker, review its URL first and pass the corresponding **record address** with `npm run check:mainnet -- <record-address>`. That step contacts the selected operator. Set `HURRICASH_RPC_URL` for a specific HTTPS RPC. Neither check requires a wallet.

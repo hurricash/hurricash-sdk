@@ -22,6 +22,7 @@ import { walletChainForGenesis } from './network.ts';
 import { createRpcTransport, type RpcRouting } from './rpc-transport.ts';
 import {
   registryAddress,
+  registryStakePolicy,
   token2022,
   operatorAddress,
   rateFee,
@@ -231,7 +232,9 @@ export function createPoolRpc(endpoint: string | readonly string[], expectedGene
       tokenProgram: null,
       stakingMode: 'uninitialized',
       bootstrapOperator: null,
-      requiredStake: 0,
+      requiredStake: '0',
+      requiredStakeBaseUnits: '0',
+      activationSupplyBaseUnits: null,
       reserveLamports: null,
       heartbeatSeconds: 120,
       minFeeBps: 25,
@@ -270,10 +273,10 @@ export function createPoolRpc(endpoint: string | readonly string[], expectedGene
       mint: bootstrap ? null : meta.mint,
       tokenProgram: bootstrap ? null : meta.tokenProgram,
       decimals: bootstrap ? null : meta.decimals,
-      requiredStake: bootstrap ? 0 : 2000,
+      ...registryStakePolicy(Uint8Array.from(getBase64Encoder().encode(registryRow.data[0])), bootstrap, meta.decimals),
       reserveLamports: String(meta.solReserve),
     });
-    const minimum = BigInt(list.requiredStake) * 10n ** BigInt(meta.decimals);
+    const minimum = BigInt(list.requiredStakeBaseUnits);
     const requested = record ?? (bootstrap ? await operatorAddress(registry, meta.mint) : null);
     const records = requested
       ? await rpc

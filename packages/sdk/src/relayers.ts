@@ -45,7 +45,10 @@ export type Directory = {
   mint: string | null;
   tokenProgram: string | null;
   decimals: number | null;
-  requiredStake: number;
+  /** Exact decimal token amount. Use base units for comparisons. */
+  requiredStake: string;
+  requiredStakeBaseUnits: string;
+  activationSupplyBaseUnits: string | null;
   reserveLamports: string | null;
   heartbeatSeconds: number;
   minFeeBps: number;
@@ -63,6 +66,45 @@ export type Quote = {
   feeLamports: string;
   recipientLamports: string;
 };
+// A half percent of mint supply, rounded up to the next indivisible unit.
+// Do not use a floating-point UI amount for staking or worker eligibility.
+export function minimumStakeUnits(supply: bigint): bigint {
+  if (supply < 1n || supply > 0xffffffffffffffffn) throw Error('Invalid mint supply.');
+  return (supply + 199n) / 200n;
+}
+
+export function stakePolicy(supply: bigint, decimals: number) {
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 15) throw Error('Invalid token decimals.');
+  const units = minimumStakeUnits(supply);
+  return {
+    activationSupplyBaseUnits: String(supply),
+    requiredStakeBaseUnits: String(units),
+    requiredStake: formatUnits(units, decimals),
+  };
+}
+
+export function registryStakePolicy(bytes: Uint8Array, bootstrap: boolean, decimals: number) {
+  if (bootstrap) {
+    if (bytes.length !== 113 || decimals !== 0) throw Error('Invalid bootstrap registry.');
+    return { activationSupplyBaseUnits: null, requiredStakeBaseUnits: '0', requiredStake: '0' };
+  }
+  if (bytes.length !== 121) throw Error('The registry is missing the supply snapshot.');
+  const supply = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getBigUint64(113, true);
+  return stakePolicy(supply, decimals);
+}
+
+export function validStakePolicy(list: Directory) {
+  if (list.stakingMode !== 'required' || list.decimals === null || !list.activationSupplyBaseUnits)
+    return false;
+  try {
+    const expected = stakePolicy(BigInt(list.activationSupplyBaseUnits), list.decimals);
+    return list.requiredStakeBaseUnits === expected.requiredStakeBaseUnits &&
+      list.requiredStake === expected.requiredStake;
+  } catch {
+    return false;
+  }
+}
+
 export function rateFee(amount: bigint, bps: number) {
   if (!Number.isInteger(bps) || bps < 25 || bps > 35)
     throw new Error('Choose a fee from 0.25% to 0.35%.');
@@ -117,8 +159,10 @@ export async function initializeBootstrapRegistry(
     devOperator,
   });
 }
-export async function activateStaking(genesis: string, authority: Address, mint: Address) {
+export async function activateStaking(genesis: string, authority: Address, mint: Address, expectedSupply: bigint) {
+  minimumStakeUnits(expectedSupply);
   return getActivateStakingInstruction({
+    expectedSupply,
     authority: createNoopSigner(authority),
     program: poolProgram,
     programData: await derive(loader, [publicKey(poolProgram)]),

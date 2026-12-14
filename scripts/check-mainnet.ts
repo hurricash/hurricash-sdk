@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createPoolRpc } from '@hurricash/sdk/rpc';
 import { PUBLIC_SOLANA_RPC_ENDPOINTS } from '@hurricash/sdk/rpc-endpoints';
-import { rateFee } from '@hurricash/sdk/relayers';
+import { validStakePolicy, rateFee } from '@hurricash/sdk/relayers';
 import {
   assertClassicRelease, classicContext, classicPools, classicProgram,
   parseClassicPin, readClassicPool,
@@ -36,12 +36,13 @@ assert.notEqual(registry.stakingMode, 'uninitialized');
 assert(registry.operators.length > 0);
 if (registry.stakingMode === 'bootstrap') {
   assert.equal(registry.mint, null);
-  assert.equal(registry.requiredStake, 0);
+  assert.equal(registry.requiredStakeBaseUnits, '0');
+  assert.equal(registry.activationSupplyBaseUnits, null);
   assert(registry.bootstrapOperator);
   assert(registry.operators.every(op => op.operator === registry.bootstrapOperator));
 } else {
   assert.equal(registry.stakingMode, 'required');
-  assert.equal(registry.requiredStake, 2000);
+  assert(validStakePolicy(registry));
   assert(registry.mint && registry.tokenProgram && registry.decimals !== null);
 }
 const records = registry.operators.map(op => ({
@@ -61,4 +62,4 @@ if (selected) {
   }
 }
 console.log(JSON.stringify({genesis:pin.genesis, program:classicProgram, pools,
-  registry:registry.registry, mode:registry.stakingMode, mint:registry.mint, records, quotes}, null, 2));
+  registry:registry.registry, mode:registry.stakingMode, mint:registry.mint, requiredStake:registry.requiredStake, activationSupplyBaseUnits:registry.activationSupplyBaseUnits, records, quotes}, null, 2));

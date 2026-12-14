@@ -1,8 +1,8 @@
-import { minimumStakeTokens, signatureFeeLamports } from './policy.ts';
+import { signatureFeeLamports } from './policy.ts';
 import { classicMainnetGenesis, classicProgram, type ClassicPin } from './chain.ts';
 import { bytesToHex, pool, type PoolId } from '@hurricash/sdk';
 import { quoteFromDirectory, type createPoolRpc } from '@hurricash/sdk/rpc';
-import { rateFee, type Directory, type Operator, type Quote } from '@hurricash/sdk/relayers';
+import { rateFee, validStakePolicy, type Directory, type Operator, type Quote } from '@hurricash/sdk/relayers';
 import { address, getPublicKeyFromAddress, signature, signatureBytes, verifySignature } from '@solana/kit';
 
 export class RelayerHealthError extends Error {}
@@ -140,7 +140,7 @@ export async function checkClassicWorker(
 // directory has already checked the registry, owner, stake, rate and reserve.
 export function mayCheckWorker(list: Directory, op: Operator) {
   if (list.stakingMode === 'required' && (list.decimals === null || !list.mint || !list.tokenProgram ||
-      BigInt(op.stakedUnits) < minimumStakeTokens * 10n ** BigInt(list.decimals))) return false;
+      !validStakePolicy(list) || BigInt(op.stakedUnits) < BigInt(list.requiredStakeBaseUnits))) return false;
   if (list.stakingMode === 'bootstrap' && op.operator !== list.bootstrapOperator) return false;
   if (list.stakingMode === 'uninitialized') return false;
   if (list.genesis !== classicMainnetGenesis) return false;

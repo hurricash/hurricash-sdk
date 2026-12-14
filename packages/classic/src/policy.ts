@@ -4,7 +4,6 @@ import { bytesToHex } from '@hurricash/sdk';
 export const signatureFeeLamports = 5_000n;
 export const walletPriorityFeeLamports = 995_000n;
 export const proofLifetimeSlots = 900;
-export const minimumStakeTokens = 2_000n;
 
 export function assertCurrentProof(
   roots: readonly Uint8Array[] | undefined,
